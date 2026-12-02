@@ -1,0 +1,25 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: genid-example
+spec:
+  running: false
+  template:
+    metadata:
+      annotations:
+        # Opt in. On CREATE the webhook always mints a UUID and persists it here.
+        kubevirt.io/vm-genid: ""
+    spec:
+      domain:
+        devices:
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+        resources:
+          requests:
+            memory: 1Gi
+      volumes:
+        - name: rootdisk
+          containerDisk:
+            image: quay.io/containerdisks/fedora:latest

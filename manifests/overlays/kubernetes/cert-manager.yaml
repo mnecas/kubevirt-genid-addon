@@ -1,0 +1,21 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: genid-webhook-selfsigned
+  namespace: kubevirt-genid-addon
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: genid-webhook-tls
+  namespace: kubevirt-genid-addon
+spec:
+  secretName: genid-webhook-tls
+  dnsNames:
+    - genid-webhook.kubevirt-genid-addon.svc
+    - genid-webhook.kubevirt-genid-addon.svc.cluster.local
+  issuerRef:
+    name: genid-webhook-selfsigned
+    kind: Issuer

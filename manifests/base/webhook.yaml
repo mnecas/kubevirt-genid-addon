@@ -1,0 +1,109 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kubevirt-genid-addon
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: genid-webhook
+  namespace: kubevirt-genid-addon
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: genid-webhook
+  namespace: kubevirt-genid-addon
+  labels:
+    app: genid-webhook
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: genid-webhook
+  template:
+    metadata:
+      labels:
+        app: genid-webhook
+    spec:
+      serviceAccountName: genid-webhook
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: webhook
+          image: genid-webhook:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - containerPort: 8443
+              name: webhook
+              protocol: TCP
+          env:
+            - name: SIDECAR_IMAGE
+              value: genid-sidecar:latest
+          volumeMounts:
+            - name: tls-certs
+              mountPath: /tmp/k8s-webhook-server/serving-certs
+              readOnly: true
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+      volumes:
+        - name: tls-certs
+          secret:
+            secretName: genid-webhook-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: genid-webhook
+  namespace: kubevirt-genid-addon
+spec:
+  selector:
+    app: genid-webhook
+  ports:
+    - port: 443
+      targetPort: 8443
+      protocol: TCP
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  name: genid-webhook
+webhooks:
+  - name: genid-vm.kubevirt.io
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    clientConfig:
+      service:
+        name: genid-webhook
+        namespace: kubevirt-genid-addon
+        path: /mutate-vm
+    rules:
+      - apiGroups: ["kubevirt.io"]
+        apiVersions: ["v1", "v1alpha3"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["virtualmachines"]
+    failurePolicy: Fail
+    reinvocationPolicy: IfNeeded
