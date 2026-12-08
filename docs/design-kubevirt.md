@@ -57,7 +57,7 @@ The native webhook does **not** watch `restore.kubevirt.io/lastRestoreUID` or Ve
 
 ### Addon handoff
 
-On UPDATE, if **previous** GenID was also empty and template annotation `kubevirt.io/vm-genid` holds a UUID, copy it once before mint. That preserves the guest-visible value when removing the sidecar.
+On UPDATE, if **previous** GenID was also empty and template annotation `addon.kubevirt.io/vm-genid` holds a UUID, copy it once before mint. That preserves the guest-visible value when removing the sidecar.
 
 If GenID was **cleared from a non-empty value** (restore), do **not** copy the annotation — mint a new UUID so rollback stays detectable.
 
@@ -122,7 +122,7 @@ KubeVirt must not special-case backup vendors.
 
 ## Migration from the addon
 
-1. Addon stores GUID in `spec.template.metadata.annotations["kubevirt.io/vm-genid"]` (opt-in + sidecar).
+1. Addon stores GUID in `spec.template.metadata.annotations["addon.kubevirt.io/vm-genid"]` (opt-in + sidecar).
 2. After native lands, first UPDATE with empty `firmware.genid` and previous GenID empty copies the annotation (handoff above).
 3. Remove sidecar / annotation once converter owns `<genid>`.
 

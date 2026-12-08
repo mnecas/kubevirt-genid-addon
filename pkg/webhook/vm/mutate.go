@@ -64,7 +64,7 @@ func (h *MutatingHandler) Handle(_ context.Context, req admission.Request) admis
 	return admission.PatchResponseFromRaw(req.Object.Raw, modifiedRaw)
 }
 
-// mutateVM owns kubevirt.io/vm-genid when opted in and injects the sidecar.
+// mutateVM owns addon.kubevirt.io/vm-genid when opted in and injects the sidecar.
 func mutateVM(obj, oldObj map[string]any, op admissionv1.Operation) (bool, error) {
 	annotations := templateAnnotations(obj)
 	if annotations == nil {

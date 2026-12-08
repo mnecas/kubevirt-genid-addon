@@ -30,7 +30,7 @@ spec:
   template:
     metadata:
       annotations:
-        kubevirt.io/vm-genid: ""
+        addon.kubevirt.io/vm-genid: ""
 ```
 
 ## Uninstall

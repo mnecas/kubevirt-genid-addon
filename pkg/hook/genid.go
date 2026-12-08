@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	Annotation               = "kubevirt.io/vm-genid"
+	Annotation               = "addon.kubevirt.io/vm-genid"
 	LastRestoreUIDAnnotation = "restore.kubevirt.io/lastRestoreUID"
 )
 

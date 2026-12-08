@@ -34,7 +34,7 @@ spec:
   template:
     metadata:
       annotations:
-        kubevirt.io/vm-genid: ""   # opt-in; webhook mints and persists
+        addon.kubevirt.io/vm-genid: ""   # opt-in; webhook mints and persists
 ```
 
 Persist on the VirtualMachine (not only the VMI) so stop/start does not remint.

@@ -8,7 +8,7 @@ spec:
     metadata:
       annotations:
         # Opt in. On CREATE the webhook always mints a UUID and persists it here.
-        kubevirt.io/vm-genid: ""
+        addon.kubevirt.io/vm-genid: ""
     spec:
       domain:
         devices:
