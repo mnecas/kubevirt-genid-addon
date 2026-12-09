@@ -33,6 +33,12 @@ spec:
         addon.kubevirt.io/vm-genid: ""
 ```
 
+## Limitations
+
+- Opt-in: set `addon.kubevirt.io/vm-genid: ""` on the VM.
+- Guest must reboot (stop/start) to pick up a new GenID.
+- CNV `VirtualMachineRestore` remints; other backups (e.g. DIY CSI restore into the same PVC) may not.
+
 ## Uninstall
 
 ```sh
